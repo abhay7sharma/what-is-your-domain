@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>B.Tech Domain Finder 🔥</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #06060e;
+    --surface: #0d0d1a;
+    --border: #1a1a2e;
+    --accent: #7c3aed;
+    --glow: #a855f7;
+    --hot: #f97316;
+    --cool: #06b6d4;
+    --green: #22c55e;
+    --text: #f1f0ff;
+    --muted: #6366f1;
+    --dim: #3d3d5c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* GRID LINES BG */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* BLOBS */
+  .blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); pointer-events: none; z-index: 0;
+    animation: blobFloat 8s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: rgba(124,58,237,0.15); top: -150px; left: -150px; }
+  .blob2 { width: 400px; height: 400px; background: rgba(249,115,22,0.1); bottom: -100px; right: -100px; animation-delay: -3s; }
+  .blob3 { width: 300px; height: 300px; background: rgba(6,182,212,0.08); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -5s; }
+
+  @keyframes blobFloat {
+    from { transform: scale(1) translate(0,0); }
+    to { transform: scale(1.1) translate(20px, -20px); }
+  }
+
+  /* MAIN CONTAINER */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* INTRO SCREEN */
+  #intro {
+    width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    padding: 7px 18px; border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 28px;
+  }
+  .badge span { display: inline-block; width: 6px; height: 6px; background: var(--glow); border-radius: 50%; animation: ping 1.5s infinite; }
+  @keyframes ping { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.5)} }
+
+  .intro-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(38px, 9vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .intro-title .line1 { display: block; color: var(--text); }
+  .intro-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--hot), var(--glow), var(--cool));
+    background-size: 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+  .intro-sub {
+    font-size: 16px; color: #8888aa; max-width: 420px;
+    line-height: 1.7; margin-bottom: 40px;
+  }
+  .intro-sub strong { color: var(--text); }
+
+  .start-btn {
+    position: relative;
+    background: linear-gradient(135deg, var(--accent), #9333ea);
+    border: none; color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    padding: 18px 48px; border-radius: 14px;
+    cursor: pointer; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(124,58,237,0.4);
+  }
+  .start-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 0 60px rgba(124,58,237,0.6); }
+  .start-btn:hover::before { transform: translateX(100%); }
+  .start-btn:active { transform: translateY(0); }
+
+  .stats-row {
+    display: flex; gap: 30px; margin-top: 48px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .stat {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat .num {
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(135deg, var(--hot), var(--glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat .lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* QUIZ SCREEN */
+  #quiz { width: 100%; display: none; }
+
+  .progress-wrap {
+    width: 100%; margin-bottom: 36px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .progress-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--dim); letter-spacing: 1px;
+  }
+  .progress-label strong { color: var(--glow); }
+  .progress-track {
+    width: 100%; height: 4px;
+    background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--glow));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 10px rgba(168,85,247,0.5);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+    position: relative; overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform: translateY(30px) scale(0.97); }
+    to { opacity:1; transform: translateY(0) scale(1); }
+  }
+  .question-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--cool));
+  }
+
+  .q-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .q-emoji { font-size: 36px; margin-bottom: 14px; display: block; }
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 700; line-height: 1.3;
+    margin-bottom: 28px; color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 18px 22px;
+    cursor: pointer; text-align: left;
+    transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    display: flex; align-items: flex-start; gap: 14px;
+    position: relative; overflow: hidden;
+  }
+  .option-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.1), transparent);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .option-btn:hover { border-color: var(--glow); transform: translateX(4px); }
+  .option-btn:hover::before { opacity: 1; }
+  .option-btn.selected {
+    border-color: var(--glow);
+    background: rgba(124,58,237,0.15);
+    transform: translateX(4px);
+  }
+  .option-btn.selected::before { opacity: 1; }
+
+  .opt-icon {
+    font-size: 22px; min-width: 30px;
+    padding-top: 2px;
+  }
+  .opt-content { flex: 1; }
+  .opt-title {
+    font-weight: 600; font-size: 15px;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .opt-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+  }
+  .opt-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 3px 10px; border-radius: 20px;
+    border: 1px solid;
+  }
+  .tag-purple { color: var(--glow); border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.08); }
+  .tag-orange { color: var(--hot); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
+  .tag-cyan { color: var(--cool); border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.08); }
+  .tag-green { color: var(--green); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.08); }
+
+  .check-mark {
+    margin-left: auto; color: var(--glow);
+    font-size: 20px; opacity: 0;
+    transition: opacity 0.2s; padding-top: 2px;
+  }
+  .option-btn.selected .check-mark { opacity: 1; }
+
+  .nav-row {
+    display: flex; justify-content: flex-end; gap: 12px;
+    margin-top: 8px;
+  }
+  .next-btn {
+    background: linear-gradient(135deg, var(--accent), #9333ea);
+    border: none; color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    padding: 14px 32px; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s;
+    opacity: 0.4; pointer-events: none;
+    box-shadow: 0 0 20px rgba(124,58,237,0.3);
+  }
+  .next-btn.active { opacity: 1; pointer-events: all; }
+  .next-btn.active:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(124,58,237,0.5); }
+
+  /* RESULT SCREEN */
+  #result { width: 100%; display: none; animation: fadeUp 0.7s ease both; }
+
+  .result-header { text-align: center; margin-bottom: 36px; }
+  .result-emoji { font-size: 64px; display: block; margin-bottom: 16px; animation: bounceIn 0.6s ease both; }
+  @keyframes bounceIn {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .result-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--glow); margin-bottom: 12px;
+  }
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 7vw, 56px);
+    font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, var(--text), var(--glow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .result-subtitle { font-size: 15px; color: #8888aa; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+  .domains-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .domain-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 22px 20px;
+    position: relative; overflow: hidden;
+    animation: cardIn 0.5s ease both;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .domain-card:hover { transform: translateY(-4px); }
+  .domain-card.primary {
+    border-color: var(--glow);
+    box-shadow: 0 0 30px rgba(168,85,247,0.2);
+  }
+  .domain-card.primary::before {
+    content: '';position:absolute;top:0;left:0;right:0;height:2px;
+    background: linear-gradient(90deg, var(--accent), var(--cool));
+  }
+  .domain-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+  .domain-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px; font-weight: 700; margin-bottom: 6px;
+  }
+  .domain-desc { font-size: 12px; color: #8888aa; line-height: 1.6; }
+  .primary-badge {
+    position: absolute; top: 14px; right: 14px;
+    background: var(--glow); color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    padding: 4px 8px; border-radius: 6px;
+  }
+
+  .roadmap-card {
+    background: var(--surface);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px; margin-bottom: 20px;
+    animation: cardIn 0.5s 0.2s ease both; opacity: 0;
+    animation-fill-mode: forwards;
+  }
+  .roadmap-card h3 {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700;
+    margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--glow); flex-shrink: 0; margin-top: 2px;
+  }
+  .step-content .step-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .step-content .step-desc { font-size: 12px; color: #8888aa; }
+
+  .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .skill-chip {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 7px 14px; border-radius: 8px; border: 1px solid;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .retry-btn {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--dim); font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 600;
+    padding: 15px; border-radius: 14px;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  }
+  .retry-btn:hover { border-color: var(--glow); color: var(--text); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container">
+
+  <!-- INTRO SCREEN -->
+  <div id="intro">
+    <div class="badge"><span></span>Self-Audit Quiz · B.Tech</div>
+    <h1 class="intro-title">
+      <span class="line1">Tera Domain</span>
+      <span class="line2">Kaun Sa Hai? 🔥</span>
+    </h1>
+    <p class="intro-sub">4 honest sawalon mein pata chalega <strong>teri B.Tech domain</strong> kaun si honi chahiye — no cap, no bs.</p>
+    <button class="start-btn" onclick="startQuiz()">Shuru Kar 🚀</button>
+    <div class="stats-row">
+      <div class="stat"><div class="num">4</div><div class="lbl">Sawal</div></div>
+      <div class="stat"><div class="num">~2</div><div class="lbl">Minutes</div></div>
+      <div class="stat"><div class="num">6+</div><div class="lbl">Domains</div></div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz">
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <div class="progress-label">Sawal <strong id="qNum">1</strong> / 4</div>
+        <div class="progress-label" id="progressPct">25%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:25%"></div></div>
+    </div>
+    <div id="questionWrap"></div>
+    <div class="nav-row">
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Aage → </button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    emoji: "🧠",
+    q: "Aapko kya zyada pasand hai?",
+    sub: "Be honest yaar — follow your gut feeling",
+    opts: [
+      {
+        icon: "⚙️",
+        title: "Logic, algorithms — jab code run hota hai tab thrill aata hai",
+        tags: ["Programming","AI","Data Science"],
+        tagColors: ["tag-purple","tag-purple","tag-orange"],
+        val: "logic"
+      },
+      {
+        icon: "🎨",
+        title: "Design, UI — jab screen sundar dikhti hai tab satisfaction milta hai",
+        tags: ["Frontend","UI/UX"],
+        tagColors: ["tag-cyan","tag-green"],
+        val: "design"
+      }
+    ]
+  },
+  {
+    emoji: "🎯",
+    q: "10 saal baad tum kahan dekh rahe hao khud ko?",
+    sub: "Dream big — no judgment here",
+    opts: [
+      {
+        icon: "🔬",
+        title: "Deep tech expert — algorithms, systems, hardcore engineer",
+        tags: ["AI/ML","Cybersecurity","Core Engg"],
+        tagColors: ["tag-purple","tag-orange","tag-cyan"],
+        val: "deeptech"
+      },
+      {
+        icon: "🏛️",
+        title: "Tech + Power combo — technical samajh ho, badi responsibility bhi",
+        tags: ["Tech","Management","Policy"],
+        tagColors: ["tag-green","tag-orange","tag-purple"],
+        val: "admin"
+      }
+    ]
+  },
+  {
+    emoji: "💻",
+    q: "Weekend pe free time mila — so, what will you do??",
+    sub: "Jo honestly acha lage, woh choose karo",
+    opts: [
+      {
+        icon: "🖥️",
+        title: "Laptop khola, kuch build kiya — app, website, code",
+        tags: ["Software","Web Dev","App Dev"],
+        tagColors: ["tag-cyan","tag-green","tag-purple"],
+        val: "software"
+      },
+      {
+        icon: "🔧",
+        title: "Playing with hardware, Building Circuits, yaa kuch repair karna",
+        tags: ["Core ECE","Mechanical","Electrical"],
+        tagColors: ["tag-orange","tag-purple","tag-cyan"],
+        val: "hardware"
+      }
+    ]
+  },
+  {
+    emoji: "⏱️",
+    q: "Results kaise chahiye?",
+    sub: "Dono valid hain — bas apne aap se jhooth mat bolna...",
+    opts: [
+      {
+        icon: "⚡",
+        title: "Fast — 1-2 saal mein job, freelance, income shuru",
+        tags: ["Web Dev","App Dev","Freelancing"],
+        tagColors: ["tag-green","tag-cyan","tag-orange"],
+        val: "fast"
+      },
+      {
+        icon: "🏔️",
+        title: "Long-term — 3-5 saal mein unbeatable skill, high ceiling",
+        tags: ["AI/ML","Cybersecurity","Cloud"],
+        tagColors: ["tag-purple","tag-orange","tag-cyan"],
+        val: "longterm"
+      }
+    ]
+  }
+];
+
+const results = {
+  "logic-deeptech-software-longterm": {
+    emoji: "🤖",
+    title: "AI / ML Engineer",
+    subtitle: "Bhai tum future ke architect ho. Tumhara brain algorithms ke liye bana hai. Yeh domain 5 saal mein aapko 40-50LPA tak le ja sakta hai.",
+    primary: "AI / Machine Learning",
+    domains: [
+      { icon:"🤖", name:"AI / ML", desc:"Deep learning, neural networks, generative AI — yahi tumhari ghee-roti hai", primary:true },
+      { icon:"📊", name:"Data Science", desc:"Data se story nikalna — powerful combo with AI" },
+      { icon:"☁️", name:"Cloud + MLOps", desc:"Models deploy karna, scale karna — must learn" }
+    ],
+    steps: [
+      { title:"Python master kar", desc:"NumPy, Pandas, Matplotlib — 2 months" },
+      { title:"ML basics — Andrew Ng course", desc:"Virtual Academy pe seekho 1 on 1" },
+      { title:"Deep Learning + PyTorch/TensorFlow", desc:"Real projects banana start karo" },
+      { title:"Kaggle competitions join karo", desc:"Portfolio build karo, job ready bano" }
+    ],
+    skills: ["Python","TensorFlow","PyTorch","SQL","Statistics","Linear Algebra"],
+    skillColors: ["tag-purple","tag-orange","tag-orange","tag-cyan","tag-green","tag-green"]
+  },
+  "logic-deeptech-software-fast": {
+    emoji: "🔐",
+    title: "Cybersecurity",
+    subtitle: "Logic + fast earning + software = Ethical Hacker bhai! Companies tumhare liye desperate hain. Bug bounty se kal se kamai shuru ho sakti hai.",
+    primary: "Cybersecurity",
+    domains: [
+      { icon:"🔐", name:"Cybersecurity", desc:"Ethical hacking, penetration testing — demand is insane", primary:true },
+      { icon:"🌐", name:"Web Dev + Security", desc:"Full stack with security layer — double value" },
+      { icon:"🕵️", name:"Forensics/SOC", desc:"Corporate security analyst — stable high-paying jobs" }
+    ],
+    steps: [
+      { title:"Linux + Networking basics", desc:"TryHackMe platform se start karo — free hai" },
+      { title:"CEH / CompTIA Security+ certification", desc:"Recognition milegi industry mein" },
+      { title:"CTF competitions participate kar", desc:"PortSwigger, HackTheBox — practical skills" },
+      { title:"Bug bounty programs", desc:"HackerOne pe register kar — real paisa!" }
+    ],
+    skills: ["Linux","Networking","Python","Kali Linux","Nmap","Burp Suite"],
+    skillColors: ["tag-orange","tag-cyan","tag-purple","tag-orange","tag-green","tag-cyan"]
+  },
+  "design-deeptech-software-fast": {
+    emoji: "🎨",
+    title: "Frontend / UI-UX",
+    subtitle: "Tera creative brain + technical skills = companies ka sapna. Freelance mein bhi fastest earning yahi se aati hai. 6 months mein job ready ho sakta hai!",
+    primary: "Frontend Development",
+    domains: [
+      { icon:"⚛️", name:"Frontend Dev", desc:"React, Next.js — build karo jo dikh sake", primary:true },
+      { icon:"🎨", name:"UI/UX Design", desc:"Figma + design thinking — high demand globally" },
+      { icon:"📱", name:"App Development", desc:"React Native — ek code, do platforms" }
+    ],
+    steps: [
+      { title:"HTML + CSS + JavaScript solid kar", desc:"freeCodeCamp — bilkul free, bilkul solid" },
+      { title:"React.js seekh", desc:"YouTube pe Hitesh Choudhary — best Hindi content" },
+      { title:"Figma basics add kar", desc:"Design sense dono ko aata hai — standout ban" },
+      { title:"5 real projects portfolio mein daal", desc:"GitHub + personal site — internship ready!" }
+    ],
+    skills: ["HTML/CSS","JavaScript","React","Figma","TypeScript","Tailwind CSS"],
+    skillColors: ["tag-orange","tag-green","tag-cyan","tag-purple","tag-cyan","tag-green"]
+  },
+  "design-admin-software-fast": {
+    emoji: "🚀",
+    title: "Full Stack / App Dev",
+    subtitle: "Tu chaahta hai fast results, software enjoy karta hai, aur management bhi understand karna hai. Full Stack Developer = complete package!",
+    primary: "Full Stack Development",
+    domains: [
+      { icon:"🔥", name:"Full Stack Dev", desc:"Frontend + Backend — complete product bana sakte ho", primary:true },
+      { icon:"📱", name:"App Dev", desc:"Flutter/React Native — mobile first world hai" },
+      { icon:"🛠️", name:"Product Management", desc:"Technical PM — best of both worlds" }
+    ],
+    steps: [
+      { title:"HTML/CSS/JS master kar", desc:"Front-end foundation — non-negotiable" },
+      { title:"Backend: Node.js ya Python FastAPI", desc:"APIs banana seekh" },
+      { title:"Database: MongoDB + PostgreSQL", desc:"Data store karna aana chahiye" },
+      { title:"1 full project deploy kar", desc:"Vercel/Railway pe live project = instant credibility" }
+    ],
+    skills: ["JavaScript","Node.js","React","MongoDB","Git","REST APIs"],
+    skillColors: ["tag-green","tag-orange","tag-cyan","tag-purple","tag-orange","tag-cyan"]
+  },
+  "logic-admin-software-longterm": {
+    emoji: "☁️",
+    title: "Cloud / DevOps",
+    subtitle: "Logic mind + long-term vision + admin sense = Cloud Engineer. AWS/Azure mein jobs ki koi kami nahi. Lakhs mein salary pakki hai yaar.",
+    primary: "Cloud Engineering",
+    domains: [
+      { icon:"☁️", name:"Cloud (AWS/Azure/GCP)", desc:"Infrastructure of the internet — highest paying skills", primary:true },
+      { icon:"⚙️", name:"DevOps", desc:"Automate everything — CI/CD, containers, pipelines" },
+      { icon:"🔐", name:"Cloud Security", desc:"Most demanded combo right now" }
+    ],
+    steps: [
+      { title:"Linux aur Networking solid kar", desc:"Foundation hai yaar — skip mat karna" },
+      { title:"AWS Free Tier account banao", desc:"Hands-on practice shuru karo — theory se zyada zaroori" },
+      { title:"AWS Solutions Architect certification", desc:"₹50,000 investment, ₹10-15LPA return" },
+      { title:"Docker + Kubernetes seekh", desc:"DevOps pipeline complete hoga isse" }
+    ],
+    skills: ["Linux","AWS","Docker","Kubernetes","Terraform","Python"],
+    skillColors: ["tag-orange","tag-cyan","tag-green","tag-purple","tag-orange","tag-purple"]
+  },
+  "logic-admin-hardware-longterm": {
+    emoji: "⚡",
+    title: "Tech + Tech Policy",
+    subtitle: "Deep tech samajh  + hardware background = rare combo. Tech policy mein India ko aise logon ki desperate zaroorat hai.",
+    primary: "Core Engg + ",
+    domains: [
+      { icon:"🏛️", name:"Tech Policy", desc:"India ka digital future shape karo — rare & powerful", primary:true },
+      { icon:"⚡", name:"Core Electrical/ECE", desc:"Solid engineering base — GATE, PSUs" },
+      { icon:"🔬", name:"R&D / Research", desc:"IIT/DRDO/ISRO — impactful kaafi" }
+    ],
+    steps: [
+      { title:"Core engineering solid rakho", desc:"CGPA matter karta hai PSU/GATE ke liye" },
+      { title:"Current affairs + tech news daily", desc:"The Hindu + tech blogs — breadth build karo" },
+      { title:"GATE ki taiyari 3rd year se", desc:"IIT M.Tech ya PSU direct — both great options" },
+      { title:"Optional: UPSC GS + tech optional", desc:"IES ya IAS — both can work with tech background" }
+    ],
+    skills: ["Circuit Analysis","Embedded Systems","GATE Prep","Current Affairs","Data Analysis","Policy Writing"],
+    skillColors: ["tag-orange","tag-cyan","tag-green","tag-purple","tag-orange","tag-cyan"]
+  }
+};
+
+const defaultResult = {
+  emoji: "💻",
+  title: "Software Development",
+  subtitle: "Tumhari profile versatile hai! Software development ek solid foundation hai — yahan se kisi bhi direction mein ja sakta hai.",
+  primary: "Software Development",
+  domains: [
+    { icon:"💻", name:"Software Dev", desc:"Coding ki solid base — har domain ki zaroorat hai", primary:true },
+    { icon:"🌐", name:"Web Development", desc:"Fastest path to first job" },
+    { icon:"📱", name:"App Development", desc:"Mobile first — high demand always" }
+  ],
+  steps: [
+    { title:"Ek language master karo", desc:"Python ya JavaScript — dono solid choices hain" },
+    { title:"DSA (Data Structures & Algorithms)", desc:"Interviews crack karne ki key" },
+    { title:"Projects banana shuru karo", desc:"GitHub portfolio = real value" },
+    { title:"Internship dhundho", desc:"6 months internship = 1 year experience ke barabar" }
+  ],
+  skills: ["Python/JS","DSA","Git","SQL","Problem Solving","Communication"],
+  skillColors: ["tag-purple","tag-orange","tag-cyan","tag-green","tag-purple","tag-cyan"]
+};
+
+let answers = {};
+let currentQ = 0;
+let selectedOpt = null;
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  selectedOpt = null;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('active');
+  nextBtn.textContent = currentQ === 3 ? 'Result Dekh 🎯' : 'Aage →';
+
+  document.getElementById('qNum').textContent = currentQ + 1;
+  const pct = Math.round(((currentQ+1)/4)*100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const wrap = document.getElementById('questionWrap');
+  wrap.innerHTML = `
+    <div class="question-card">
+      <div class="q-number">Sawal ${currentQ+1} / 4</div>
+      <span class="q-emoji">${q.emoji}</span>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, i) => `
+          <button class="option-btn" onclick="selectOpt(${i}, '${opt.val}')" id="opt${i}">
+            <span class="opt-icon">${opt.icon}</span>
+            <div class="opt-content">
+              <div class="opt-title">${opt.title}</div>
+              <div class="opt-tags">
+                ${opt.tags.map((t,ti) => `<span class="opt-tag ${opt.tagColors[ti]}">${t}</span>`).join('')}
+              </div>
+            </div>
+            <span class="check-mark">✓</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectOpt(idx, val) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('opt' + idx).classList.add('selected');
+  selectedOpt = val;
+  document.getElementById('nextBtn').classList.add('active');
+}
+
+function nextQuestion() {
+  if (!selectedOpt) return;
+  const q = questions[currentQ];
+  answers[currentQ] = selectedOpt;
+
+  if (currentQ < 3) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+
+  const key = `${answers[0]}-${answers[1]}-${answers[2]}-${answers[3]}`;
+  const r = results[key] || defaultResult;
+
+  const skillHtml = r.skills.map((s,i) => 
+    `<span class="skill-chip ${r.skillColors[i]}">${s}</span>`
+  ).join('');
+
+  const domainsHtml = r.domains.map((d,i) =>
+    `<div class="domain-card ${d.primary ? 'primary' : ''}" style="animation-delay:${i*0.1}s">
+      ${d.primary ? '<span class="primary-badge">⭐ MAIN</span>' : ''}
+      <span class="domain-icon">${d.icon}</span>
+      <div class="domain-name">${d.name}</div>
+      <div class="domain-desc">${d.desc}</div>
+    </div>`
+  ).join('');
+
+  const stepsHtml = r.steps.map((s,i) =>
+    `<div class="step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-content">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  resultDiv.innerHTML = `
+    <div class="result-header">
+      <span class="result-emoji">${r.emoji}</span>
+      <div class="result-tag">Tera domain hai →</div>
+      <div class="result-title">${r.title}</div>
+      <p class="result-subtitle">${r.subtitle}</p>
+    </div>
+
+    <div class="domains-grid">${domainsHtml}</div>
+
+    <div class="roadmap-card">
+      <h3>🗺️ Tera Roadmap — Step by Step</h3>
+      <div class="steps">${stepsHtml}</div>
+    </div>
+
+    <div class="roadmap-card" style="animation-delay:0.4s">
+      <h3>🛠️ Skills Jo Seekhni Hain</h3>
+      <div class="skill-chips">${skillHtml}</div>
+    </div>
+
+    <button class="retry-btn" onclick="retryQuiz()">↩ Dobara Try Kar</button>
+  `;
+}
+
+function retryQuiz() {
+  answers = {}; currentQ = 0; selectedOpt = null;
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('intro').style.display = 'flex';
+  document.getElementById('intro').style.flexDirection = 'column';
+  document.getElementById('intro').style.alignItems = 'center';
+}
+</script>
+</body>
+</html>
